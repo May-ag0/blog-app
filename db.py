@@ -35,3 +35,32 @@ def get_tags_for_post(conn, post_id):
         (post_id,),
     ).fetchall()
     return [row["name"] for row in rows]
+
+
+
+def get_post(post_id):
+    conn = get_connection()
+    row = conn.execute(
+        "SELECT id, title, body, published_date FROM posts WHERE id = ?",
+        (post_id,),
+    ).fetchone()
+
+    if row is None:
+        conn.close()
+        return None
+
+    post = dict(row)
+    post["tags"] = get_tags_for_post(conn, post_id)
+    conn.close()
+    return post
+
+
+def get_comments_for_post(post_id):
+    conn = get_connection()
+    comments = conn.execute(
+        "SELECT id, title, body, created_date FROM comments "
+        "WHERE post_id = ? ORDER BY created_date",
+        (post_id,),
+    ).fetchall()
+    conn.close()
+    return comments

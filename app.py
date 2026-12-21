@@ -1,6 +1,6 @@
-from flask import Flask, render_template
+from flask import Flask, abort, render_template
 
-from db import get_all_posts
+from db import get_all_posts, get_comments_for_post, get_post
 
 app = Flask(__name__)
 app.config["DATABASE"] = "blog.db"
@@ -21,3 +21,11 @@ def index():
 @app.route("/about")
 def about():
     return render_template("about.html")
+
+@app.route("/post/<int:post_id>")
+def post(post_id):
+    post = get_post(post_id)
+    if post is None:
+        abort(404)
+    comments = get_comments_for_post(post_id)
+    return render_template("post.html", post=post, comments=comments)

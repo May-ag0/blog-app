@@ -9,6 +9,7 @@ from db import (
     get_comments_for_post,
     get_post,
     get_posts_by_tag,
+    init_db,
     parse_tags,
     tag_exists,
     update_post,
@@ -17,6 +18,13 @@ from db import (
 app = Flask(__name__)
 app.config["DATABASE"] = "blog.db"
 app.config["SECRET_KEY"] = "dev-secret-key-change-me"
+
+
+@app.cli.command("init-db")
+def init_db_command():
+    """Reset the database: run schema.sql and seed.sql."""
+    init_db()
+    print("Database initialised.")
 
 
 @app.template_filter("excerpt")

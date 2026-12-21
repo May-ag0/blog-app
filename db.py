@@ -10,6 +10,18 @@ def get_connection():
     return conn
 
 
+def init_db(seed=True):
+    """Create the tables from schema.sql, and fill them from seed.sql."""
+    conn = get_connection()
+    with current_app.open_resource("schema.sql", mode="r") as f:
+        conn.executescript(f.read())
+    if seed:
+        with current_app.open_resource("seed.sql", mode="r") as f:
+            conn.executescript(f.read())
+    conn.commit()
+    conn.close()
+
+
 def get_tags_for_post(conn, post_id):
     rows = conn.execute(
         "SELECT tags.name FROM tags "

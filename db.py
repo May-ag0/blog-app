@@ -161,3 +161,28 @@ def update_post(post_id, title, body, tag_names):
     set_tags_for_post(conn, post_id, tag_names)
     conn.commit()
     conn.close()
+
+
+def delete_post(post_id):
+    """Delete a post. Its comments and tag links are deleted too (ON DELETE CASCADE)."""
+    conn = get_connection()
+    conn.execute("DELETE FROM posts WHERE id = ?", (post_id,))
+    conn.commit()
+    conn.close()
+
+
+def get_comment(comment_id):
+    conn = get_connection()
+    comment = conn.execute(
+        "SELECT id, post_id, title, body, created_date FROM comments WHERE id = ?",
+        (comment_id,),
+    ).fetchone()
+    conn.close()
+    return comment
+
+
+def delete_comment(comment_id):
+    conn = get_connection()
+    conn.execute("DELETE FROM comments WHERE id = ?", (comment_id,))
+    conn.commit()
+    conn.close()

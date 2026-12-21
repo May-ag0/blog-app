@@ -5,7 +5,10 @@ from flask import Flask, abort, flash, redirect, render_template, request, url_f
 from db import (
     add_comment,
     create_post,
+    delete_comment,
+    delete_post,
     get_all_posts,
+    get_comment,
     get_comments_for_post,
     get_post,
     get_posts_by_tag,
@@ -152,6 +155,25 @@ def new_comment(post_id):
     return redirect(url_for("post", post_id=post_id))
 
 
+@app.route("/post/<int:post_id>/delete", methods=["POST"])
+def remove_post(post_id):
+    if get_post(post_id) is None:
+        abort(404)
+    delete_post(post_id)
+    flash("The post was deleted.")
+    return redirect(url_for("index"))
+
+
+@app.route("/comment/<int:comment_id>/delete", methods=["POST"])
+def remove_comment(comment_id):
+    comment = get_comment(comment_id)
+    if comment is None:
+        abort(404)
+    delete_comment(comment_id)
+    flash("The comment was deleted.")
+    return redirect(url_for("post", post_id=comment["post_id"]))
+
+
 @app.route("/tag/<name>")
 def tag(name):
     if not tag_exists(name):
@@ -163,3 +185,13 @@ def tag(name):
 @app.route("/about")
 def about():
     return render_template("about.html")
+
+
+@app.errorhandler(404)
+def page_not_found(error):
+    return render_template("404.html"), 404
+
+
+@app.errorhandler(500)
+def server_error(error):
+    return render_template("500.html"), 500

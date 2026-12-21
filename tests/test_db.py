@@ -74,3 +74,17 @@ def test_sql_injection_is_treated_as_text(app):
 
     assert post["title"] == evil_title
     assert len(posts) == 11
+
+
+def test_delete_post_also_deletes_comments(app):
+    with app.app_context():
+        db.delete_post(2)
+        assert db.get_post(2) is None
+        assert db.get_comments_for_post(2) == []
+
+
+def test_delete_comment(app):
+    with app.app_context():
+        comment_id = db.get_comments_for_post(1)[0]["id"]
+        db.delete_comment(comment_id)
+        assert db.get_comments_for_post(1) == []

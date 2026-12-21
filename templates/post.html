@@ -2,23 +2,39 @@
 endblock %} {% block content %}
 <article>
   <h2>{{ post["title"] }}</h2>
-  <p>{{ post["published_date"] }}</p>
+  <p class="date">{{ post["published_date"] }}</p>
 
   {% with tags = post["tags"] %} {% include "_tag_list.html" %} {% endwith %} {%
   for paragraph in post["body"].split("\n\n") %}
   <p>{{ paragraph }}</p>
   {% endfor %}
 
-  <p><a href="{{ url_for('edit_post', post_id=post['id']) }}">Edit post</a></p>
+  <div class="actions">
+    <a href="{{ url_for('edit_post', post_id=post['id']) }}">Edit post</a>
+    <form
+      method="post"
+      action="{{ url_for('remove_post', post_id=post['id']) }}"
+      onsubmit="return confirm('Delete this post and all its comments?');"
+    >
+      <button type="submit" class="danger">Delete post</button>
+    </form>
+  </div>
 </article>
 
 <section>
   <h3>Comments</h3>
   {% for comment in comments %}
-  <div>
+  <div class="comment">
     <h4>{{ comment["title"] }}</h4>
-    <p>{{ comment["created_date"] }}</p>
+    <p class="date">{{ comment["created_date"] }}</p>
     <p>{{ comment["body"] }}</p>
+    <form
+      method="post"
+      action="{{ url_for('remove_comment', comment_id=comment['id']) }}"
+      onsubmit="return confirm('Delete this comment?');"
+    >
+      <button type="submit" class="danger small">Delete comment</button>
+    </form>
   </div>
   {% else %}
   <p>No comments yet.</p>

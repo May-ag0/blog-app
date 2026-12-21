@@ -90,3 +90,24 @@ def test_script_in_comment_is_escaped(client):
 
     assert b"<script>alert" not in response.data
     assert b"&lt;script&gt;" in response.data
+
+
+def test_custom_404_page(client):
+    response = client.get("/this-page-does-not-exist")
+
+    assert response.status_code == 404
+    assert b"Page not found" in response.data
+
+
+def test_delete_post(client):
+    response = client.post("/post/1/delete", follow_redirects=True)
+
+    assert b"The post was deleted." in response.data
+    assert client.get("/post/1").status_code == 404
+
+
+def test_delete_comment(client):
+    response = client.post("/comment/1/delete", follow_redirects=True)
+
+    assert b"The comment was deleted." in response.data
+    assert b"Same experience" not in response.data

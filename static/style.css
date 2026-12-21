@@ -1,0 +1,430 @@
+:root {
+  --paper: #fbfcfd;
+  --grid: #e4ebf3;
+  --ink: #1b2a41;
+  --ink-soft: #5b6b80;
+  --margin-red: #e0565b;
+  --highlighter: #ffe45c;
+  --link: #1f4fa3;
+  --danger: #b3261e;
+  --ok-bg: #e3f2e6;
+  --error-bg: #fdeaea;
+
+  --font-heading: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Literata", Georgia, "Times New Roman", serif;
+
+  --page: 46rem;
+  --gutter: 7.5rem; /* the space left of the red margin line */
+  --line: 1.75rem; /* one square on the paper */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 106.25%; /* 17px */
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.7;
+  background-color: var(--paper);
+  /* Squared paper: two thin repeating lines. */
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--line) var(--line);
+}
+
+/* The page: content sits to the right of a red margin line. */
+.masthead,
+main {
+  max-width: calc(var(--page) + var(--gutter));
+  margin: 0 auto;
+  padding: 0 1.25rem 0 calc(var(--gutter) + 1.5rem);
+  position: relative;
+}
+
+main {
+  display: flow-root; /* keeps the margin line unbroken */
+  padding-bottom: 4rem;
+}
+
+main > p:last-child {
+  margin-top: 2rem;
+}
+
+.masthead::before,
+main::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--gutter);
+  border-left: 2px solid var(--margin-red);
+}
+
+.masthead {
+  display: flow-root;
+  padding-top: 3rem;
+  padding-bottom: 0.5rem;
+}
+
+.masthead h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(3rem, 9vw, 5.5rem);
+  font-weight: 800;
+  font-stretch: 62%;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+}
+
+.masthead h1 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.tagline {
+  margin: 0.75rem 0 1.25rem;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--ink);
+}
+
+nav a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+nav a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Type ---------- */
+
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+main > h2 {
+  font-size: 1.9rem;
+  font-weight: 700;
+  font-stretch: 80%;
+  margin: 2rem 0 0.5rem;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 3px;
+}
+
+p {
+  margin: 0 0 1rem;
+  max-width: 38em;
+}
+
+.date {
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  margin: 0.25rem 0 0.75rem;
+}
+
+small {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+/* Clear keyboard focus everywhere. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+}
+
+/* ---------- Post list: dates hang in the margin ---------- */
+
+.post-summary {
+  position: relative;
+  padding: 1.75rem 0;
+  border-bottom: 1px solid var(--grid);
+}
+
+.post-summary .date {
+  position: absolute;
+  top: 1.95rem;
+  left: calc(-1 * var(--gutter) - 1.5rem);
+  width: calc(var(--gutter) - 1rem);
+  text-align: right;
+  margin: 0;
+}
+
+.post-summary h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1.55rem;
+  font-weight: 700;
+  font-stretch: 85%;
+}
+
+/* Titles get a highlighter stroke when you point at them. */
+.post-summary h3 a,
+.post-summary h3 a:visited {
+  color: var(--ink);
+  text-decoration: none;
+  background-image: linear-gradient(var(--highlighter), var(--highlighter));
+  background-repeat: no-repeat;
+  background-position: 0 85%;
+  background-size: 0 0.45em;
+  transition: background-size 0.2s ease;
+}
+
+.post-summary h3 a:hover,
+.post-summary h3 a:focus-visible {
+  background-size: 100% 0.45em;
+}
+
+/* ---------- Tags: words marked with a highlighter ---------- */
+
+.tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.tags a {
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  padding: 0 0.2rem;
+  background: linear-gradient(
+    transparent 45%,
+    var(--highlighter) 45%,
+    var(--highlighter) 90%,
+    transparent 90%
+  );
+}
+
+.tags a::before {
+  content: "#";
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.tags a:hover {
+  background: var(--highlighter);
+}
+
+/* ---------- Single post ---------- */
+
+main > article > h2 {
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  font-weight: 800;
+  font-stretch: 75%;
+  margin: 2.5rem 0 0.5rem;
+}
+
+main > article > p:not(.date) {
+  font-size: 1.1rem;
+}
+
+section {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 2px solid var(--ink);
+}
+
+section h3 {
+  font-size: 1.3rem;
+  font-stretch: 85%;
+  margin: 1rem 0;
+}
+
+section h3 ~ h3 {
+  margin-top: 2.5rem;
+}
+
+.comment {
+  padding: 1rem 0 0.5rem 1rem;
+  margin-bottom: 1rem;
+  border-left: 3px solid var(--grid);
+}
+
+.comment h4 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.comment .date {
+  margin-bottom: 0.4rem;
+}
+
+/* ---------- Actions and buttons ---------- */
+
+.button {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  padding: 0.45rem 1.1rem;
+  color: var(--paper);
+  background: var(--ink);
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--link);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 2rem 0 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+.actions form,
+.comment form {
+  margin: 0;
+}
+
+button {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 0.55rem 1.2rem;
+  color: var(--paper);
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--link);
+  border-color: var(--link);
+}
+
+button.danger {
+  color: var(--danger);
+  background: transparent;
+  border-color: var(--danger);
+}
+
+button.danger:hover {
+  color: var(--paper);
+  background: var(--danger);
+}
+
+button.small {
+  font-size: 0.8rem;
+  padding: 0.15rem 0.6rem;
+  border-width: 1px;
+}
+
+/* ---------- Forms ---------- */
+
+form p {
+  max-width: none;
+}
+
+label {
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+input[type="text"],
+textarea {
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  color: var(--ink);
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+}
+
+textarea {
+  line-height: var(--line);
+}
+
+/* ---------- Flash messages and errors ---------- */
+
+.flashes,
+.errors {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0.75rem 1rem;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  border-left: 4px solid;
+}
+
+.flashes {
+  background: var(--ok-bg);
+  border-color: #2e7d4f;
+}
+
+.errors {
+  background: var(--error-bg);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ---------- Small screens: margin line moves to the edge ---------- */
+
+@media (max-width: 760px) {
+  :root {
+    --gutter: 1.5rem;
+  }
+
+  .masthead,
+  main {
+    padding-left: 2.75rem;
+  }
+
+  .post-summary .date {
+    position: static;
+    width: auto;
+    text-align: left;
+    margin: 0 0 0.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-summary h3 a {
+    transition: none;
+  }
+}

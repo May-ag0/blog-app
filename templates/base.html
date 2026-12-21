@@ -2,13 +2,26 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
     <title>{% block title %}My Blog{% endblock %}</title>
   </head>
   <body>
-    <header>
-      <h1>My Blog</h1>
-      <nav>
+    <header class="masthead">
+      <h1><a href="{{ url_for('index') }}">My Blog</a></h1>
+      <p class="tagline">Notes from learning backend development</p>
+      <nav aria-label="Main">
         <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('new_post') }}">New post</a>
         <a href="{{ url_for('about') }}">About</a>
       </nav>
     </header>

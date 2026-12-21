@@ -1,0 +1,41 @@
+{% extends "base.html" %} {% block title %}{{ heading }} | My Blog{% endblock %}
+{% block content %}
+<h2>{{ heading }}</h2>
+
+{% if errors %}
+<ul class="errors">
+  {% for error in errors %}
+  <li>{{ error }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<form method="post">
+  <p>
+    <label for="title">Title</label><br />
+    <input
+      type="text"
+      id="title"
+      name="title"
+      maxlength="200"
+      required
+      value="{{ values['title'] }}"
+    />
+  </p>
+  <p>
+    <label for="body">Body</label><br />
+    <textarea id="body" name="body" rows="12" required>
+{{ values['body'] }}</textarea
+    >
+    <br /><small>Leave an empty line between paragraphs.</small>
+  </p>
+  <p>
+    <label for="tags">Tags</label><br />
+    <input type="text" id="tags" name="tags" value="{{ values['tags'] }}" />
+    <br /><small>Separate tags with commas, for example: python, flask</small>
+  </p>
+  <button type="submit">Save post</button>
+</form>
+
+<p><a href="{{ url_for('index') }}">Cancel</a></p>
+{% endblock %}

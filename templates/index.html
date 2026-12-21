@@ -1,6 +1,7 @@
 {% extends "base.html" %} {% block title %}Home | My Blog{% endblock %} {% block
 content %}
 <h2>All posts</h2>
+<p><a href="{{ url_for('new_post') }}">Create new blog post</a></p>
 
 {% for post in posts %}
 <article>

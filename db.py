@@ -75,3 +75,50 @@ def add_comment(post_id, title, body, created_date):
     )
     conn.commit()
     conn.close()
+
+
+def parse_tags(tag_text):
+    """Turn 'Python, flask , python' into ['python', 'flask']."""
+    tags = []
+    for name in tag_text.split(","):
+        name = name.strip().lower()
+        if name and name not in tags:
+            tags.append(name)
+    return tags
+
+
+def set_tags_for_post(conn, post_id, tag_names):
+    conn.execute("DELETE FROM post_tags WHERE post_id = ?", (post_id,))
+    for name in tag_names:
+        conn.execute("INSERT OR IGNORE INTO tags (name) VALUES (?)", (name,))
+        tag_id = conn.execute(
+            "SELECT id FROM tags WHERE name = ?", (name,)
+        ).fetchone()["id"]
+        conn.execute(
+            "INSERT INTO post_tags (post_id, tag_id) VALUES (?, ?)",
+            (post_id, tag_id),
+        )
+
+
+def create_post(title, body, published_date, tag_names):
+    conn = get_connection()
+    cursor = conn.execute(
+        "INSERT INTO posts (title, body, published_date) VALUES (?, ?, ?)",
+        (title, body, published_date),
+    )
+    post_id = cursor.lastrowid
+    set_tags_for_post(conn, post_id, tag_names)
+    conn.commit()
+    conn.close()
+    return post_id
+
+
+def update_post(post_id, title, body, tag_names):
+    conn = get_connection()
+    conn.execute(
+        "UPDATE posts SET title = ?, body = ? WHERE id = ?",
+        (title, body, post_id),
+    )
+    set_tags_for_post(conn, post_id, tag_names)
+    conn.commit()
+    conn.close()

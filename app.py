@@ -2,7 +2,15 @@ from datetime import date
 
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
 
-from db import add_comment, get_all_posts, get_comments_for_post, get_post
+from db import (
+    add_comment,
+    create_post,
+    get_all_posts,
+    get_comments_for_post,
+    get_post,
+    parse_tags,
+    update_post,
+)
 
 app = Flask(__name__)
 app.config["DATABASE"] = "blog.db"
@@ -30,6 +38,74 @@ def post(post_id):
         abort(404)
     comments = get_comments_for_post(post_id)
     return render_template("post.html", post=post, comments=comments)
+
+
+def validate_post_form(form):
+    title = form.get("title", "").strip()
+    # Browsers send line breaks as "\r\n". Change them to "\n" so that
+    # splitting on "\n\n" finds the paragraphs.
+    body = form.get("body", "").replace("\r\n", "\n").strip()
+    tags = form.get("tags", "").strip()
+
+    errors = []
+    if not title:
+        errors.append("Title is required.")
+    elif len(title) > 200:
+        errors.append("Title can be at most 200 characters.")
+    if not body:
+        errors.append("Body is required.")
+
+    values = {"title": title, "body": body, "tags": tags}
+    return values, errors
+
+
+@app.route("/post/new", methods=["GET", "POST"])
+def new_post():
+    if request.method == "POST":
+        values, errors = validate_post_form(request.form)
+        if errors:
+            return render_template(
+                "post_form.html", heading="Create new blog post",
+                values=values, errors=errors,
+            ), 400
+
+        post_id = create_post(
+            values["title"], values["body"],
+            date.today().isoformat(), parse_tags(values["tags"]),
+        )
+        flash("Your post was created.")
+        return redirect(url_for("post", post_id=post_id))
+
+    values = {"title": "", "body": "", "tags": ""}
+    return render_template(
+        "post_form.html", heading="Create new blog post", values=values
+    )
+
+
+@app.route("/post/<int:post_id>/edit", methods=["GET", "POST"])
+def edit_post(post_id):
+    post = get_post(post_id)
+    if post is None:
+        abort(404)
+
+    if request.method == "POST":
+        values, errors = validate_post_form(request.form)
+        if errors:
+            return render_template(
+                "post_form.html", heading="Edit blog post",
+                values=values, errors=errors,
+            ), 400
+
+        update_post(post_id, values["title"], values["body"], parse_tags(values["tags"]))
+        flash("Your post was updated.")
+        return redirect(url_for("post", post_id=post_id))
+
+    values = {
+        "title": post["title"],
+        "body": post["body"],
+        "tags": ", ".join(post["tags"]),
+    }
+    return render_template("post_form.html", heading="Edit blog post", values=values)
 
 
 @app.route("/post/<int:post_id>/comment", methods=["POST"])

@@ -1,0 +1,8 @@
+{% extends "base.html" %} {% block title %}Tag: {{ tag_name }} | My Blog{%
+endblock %} {% block content %}
+<h2>Posts tagged "{{ tag_name }}"</h2>
+
+{% include "_post_list.html" %}
+
+<p><a href="{{ url_for('index') }}">Back to all posts</a></p>
+{% endblock %}

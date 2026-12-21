@@ -8,7 +8,9 @@ from db import (
     get_all_posts,
     get_comments_for_post,
     get_post,
+    get_posts_by_tag,
     parse_tags,
+    tag_exists,
     update_post,
 )
 
@@ -140,6 +142,14 @@ def new_comment(post_id):
     add_comment(post_id, title, body, date.today().isoformat())
     flash("Your comment was added.")
     return redirect(url_for("post", post_id=post_id))
+
+
+@app.route("/tag/<name>")
+def tag(name):
+    if not tag_exists(name):
+        abort(404)
+    posts = get_posts_by_tag(name)
+    return render_template("tag.html", tag_name=name, posts=posts)
 
 
 @app.route("/about")

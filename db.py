@@ -21,19 +21,46 @@ def get_tags_for_post(conn, post_id):
     return [row["name"] for row in rows]
 
 
+def rows_to_posts(conn, rows):
+    """Turn post rows into dictionaries, each with its list of tags."""
+    posts = []
+    for row in rows:
+        post = dict(row)
+        post["tags"] = get_tags_for_post(conn, row["id"])
+        posts.append(post)
+    return posts
+
+
 def get_all_posts():
     conn = get_connection()
     rows = conn.execute(
         "SELECT id, title, body, published_date FROM posts "
         "ORDER BY published_date DESC"
     ).fetchall()
+    posts = rows_to_posts(conn, rows)
+    conn.close()
+    return posts
 
-    posts = []
-    for row in rows:
-        post = dict(row)
-        post["tags"] = get_tags_for_post(conn, row["id"])
-        posts.append(post)
 
+def tag_exists(name):
+    conn = get_connection()
+    row = conn.execute("SELECT 1 FROM tags WHERE name = ?", (name,)).fetchone()
+    conn.close()
+    return row is not None
+
+
+def get_posts_by_tag(name):
+    conn = get_connection()
+    rows = conn.execute(
+        "SELECT posts.id, posts.title, posts.body, posts.published_date "
+        "FROM posts "
+        "JOIN post_tags ON posts.id = post_tags.post_id "
+        "JOIN tags ON tags.id = post_tags.tag_id "
+        "WHERE tags.name = ? "
+        "ORDER BY posts.published_date DESC",
+        (name,),
+    ).fetchall()
+    posts = rows_to_posts(conn, rows)
     conn.close()
     return posts
 

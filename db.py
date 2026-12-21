@@ -10,6 +10,17 @@ def get_connection():
     return conn
 
 
+def get_tags_for_post(conn, post_id):
+    rows = conn.execute(
+        "SELECT tags.name FROM tags "
+        "JOIN post_tags ON tags.id = post_tags.tag_id "
+        "WHERE post_tags.post_id = ? "
+        "ORDER BY tags.name",
+        (post_id,),
+    ).fetchall()
+    return [row["name"] for row in rows]
+
+
 def get_all_posts():
     conn = get_connection()
     rows = conn.execute(
@@ -25,17 +36,6 @@ def get_all_posts():
 
     conn.close()
     return posts
-
-def get_tags_for_post(conn, post_id):
-    rows = conn.execute(
-        "SELECT tags.name FROM tags "
-        "JOIN post_tags ON tags.id = post_tags.tag_id "
-        "WHERE post_tags.post_id = ? "
-        "ORDER BY tags.name",
-        (post_id,),
-    ).fetchall()
-    return [row["name"] for row in rows]
-
 
 
 def get_post(post_id):
@@ -64,3 +64,14 @@ def get_comments_for_post(post_id):
     ).fetchall()
     conn.close()
     return comments
+
+
+def add_comment(post_id, title, body, created_date):
+    conn = get_connection()
+    conn.execute(
+        "INSERT INTO comments (post_id, title, body, created_date) "
+        "VALUES (?, ?, ?, ?)",
+        (post_id, title, body, created_date),
+    )
+    conn.commit()
+    conn.close()

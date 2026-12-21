@@ -1,4 +1,6 @@
 from datetime import date
+import os
+from datetime import date
 
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
 
@@ -20,7 +22,7 @@ from db import (
 
 app = Flask(__name__)
 app.config["DATABASE"] = "blog.db"
-app.config["SECRET_KEY"] = "dev-secret-key-change-me"
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-secret-key-change-me")
 
 
 @app.cli.command("init-db")

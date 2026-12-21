@@ -1,11 +1,11 @@
-from flask import Flask
+from flask import Flask, render_template
 
 app = Flask(__name__)
 
 
 @app.route("/")
 def index():
-    return "Hello, blog!"
+    return render_template("index.html", message="This is my first page using a template.")
 
 
 @app.route("/about")

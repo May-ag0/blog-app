@@ -1,13 +1,17 @@
 from flask import Flask, render_template
 
+from db import get_all_posts
+
 app = Flask(__name__)
+app.config["DATABASE"] = "blog.db"
 
 
 @app.route("/")
 def index():
-    return render_template("index.html", message="This is my first page using a template.")
+    posts = get_all_posts()
+    return render_template("index.html", posts=posts)
 
 
 @app.route("/about")
 def about():
-    return "This is my personal blog."
+    return render_template("about.html")
